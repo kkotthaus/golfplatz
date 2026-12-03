@@ -14,7 +14,7 @@ Regeln für Komponenten, Block-Markup, Daten, CSS, Hell/Dunkel und KI-Kennzeichn
 
 ## Komponenten
 
-- Jede eigene Komponente hat einen festen **Key** ohne Leerzeichen. Über ihn findet der Sync die Komponente in WordPress wieder. Den Key nie ändern.
+- Jede eigene Komponente hat einen festen **Key** in PascalCase (z. B. `Card`, `SiteHeader`: Großbuchstabe am Anfang, nur Buchstaben und Ziffern), der auf der Website nur einmal vorkommt. Über ihn findet der Sync die Komponente in WordPress wieder. Den Key nie ändern. Ab Etch 1.9.0 lehnen die REST- und Public-APIs von Etch (Editor, Connector) das Speichern einer Komponente mit ungültigem oder doppeltem Key ab.
 - Jede Komponente hat eine aussagekräftige `description`: Zweck und „Daten: …“ (woher die Daten kommen). Sie erscheint im Etch-Editor und eignet sich als Quelle für ein generiertes Komponenten-Handbuch.
 - Eigenschaften (`properties`) immer mit sinnvollem Standardwert.
 - **Einbinden eigener Komponenten:** Die WordPress-ID ist beim Bauen unbekannt. Das Markup enthält den Platzhalter `"__REF_<Key>__"`, den der Sync durch die echte ID ersetzt. Das funktioniert auch in Komponenten; die Ersetzung läuft der Reihe nach, deshalb stehen eingebundene Komponenten in der Liste **vor** den Komponenten, die sie nutzen.
@@ -45,7 +45,7 @@ Regeln für Komponenten, Block-Markup, Daten, CSS, Hell/Dunkel und KI-Kennzeichn
 
 - Beitrag: `{this.title}`, Meta-Box-Felder `{this.metabox.<feld_id>}`, WYSIWYG-Felder über `etch/raw-html`.
 - Einstellungsseite (Meta Box): `{options.metabox.<seiten_id>.<feld>}`. Stammdaten (Telefon, Adresse …) nie als Text ins Markup schreiben, immer aus der Einstellungsseite lesen. Modifier sind möglich, z. B. für `tel:`-Links `{….telefon.replaceAll(' ', '')}`.
-- **Loops:** gespeicherte Presets (Option `etch_loops`, `loopId`) für WP-Queries, `target` für Listen aus dynamischen Daten. Verschachtelt `target: '<itemId>.liste'`. Im Loop `{item.metabox.<feld>}`, `{item.permalink.relative}`.
+- **Loops:** gespeicherte Presets (Option `etch_loops`, `loopId`) für WP-Queries, `target` für Listen aus dynamischen Daten. Verschachtelt `target: '<itemId>.liste'`. Im Loop `{item.metabox.<feld>}`, `{item.permalink.relative}`. Loops auf die Hauptabfrage (`type: 'main-query'`) beachten ab Etch 1.9.0 ihre `args`, Loop-Parameter und die aktuelle Abfrage von WordPress (Blättern, Sortierung, Archive) – nach dem Update solche Archive prüfen.
 - **Loop-Parameter:** Werte in `args` dürfen Parameter enthalten, auch in verschachtelten Listen: `'$id'`, mit Standardwert `'$limit ?? 3'`. Beim Einbinden setzt das Block-Attribut `loopParams` die Werte, z. B. `loopParams: { '$id': 'this.metabox.<feld>', '$limit': 6 }` – als Ausdruck (`this.…`, `item.…`), als Zahl oder als Text in Anführungszeichen (`'"title"'`). Ergibt ein Ausdruck nichts oder einen leeren Text, lässt Etch den Parameter weg und der Standardwert gilt. Der Generator-Baustein für `etch/loop` reicht `loopParams` als Attribut durch.
 - **Allgemeine Loops** statt eigener Loops für jede kleine Abfrage. Je Beitragstyp bei Bedarf (Typ immer fest, kein `any` und kein Parameter – der Sync lässt nur freigegebene Beitragstypen zu):
 
