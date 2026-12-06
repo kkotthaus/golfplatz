@@ -9,6 +9,7 @@ Regeln für Komponenten, Block-Markup, Daten, CSS, Hell/Dunkel und KI-Kennzeichn
   - je Beitrag über `etch/dynamic_data/post` → `{this.<prefix>.…}`, im Loop `{item.<prefix>.…}`
   - Markup, Texte und Klassen stehen in der Komponente und bleiben im Builder bearbeitbar.
   - PHP-Hooks ohne Markup im Inhalt (Skripte im Footer, Manifest, Head-Skripte) sind erlaubt.
+  - Wo doch ein Shortcode nötig ist (z. B. ein Formular im Etch-Editor), steht er in einem eigenen Block (Text, Raw HTML oder Shortcode-Block). Ab Etch 1.9.2 führt eine Komponente Shortcodes nicht mehr über ihre ganze Ausgabe aus, sondern nur noch in diesen Blöcken. Dynamische Daten, die Besucher füllen (URL-Parameter, Profilfelder), verlieren dabei ihre eckigen Klammern. Ein Shortcode lässt sich also nicht über solche Daten zusammensetzen.
 - **PHP rechnet, Etch gestaltet.** Werte kommen fertig formatiert aus PHP („40 €“, „auf Anfrage“), damit die Komponente keine Logik braucht.
 - **Das Repository ist die Quelle.** Seiten, Templates, Komponenten, Loops und das globale Stylesheet entstehen per Generator im Repo, werden gebaut (`dist/`) und per Sync nach WordPress übertragen. Der Sync überschreibt Änderungen aus dem Etch-Editor. Für dieselbe Seite **entweder** im Repo **oder** im Editor arbeiten, nie beides. Wurde doch im Editor geändert: zuerst ins Repo übernehmen, dann syncen.
 
