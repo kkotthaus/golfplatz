@@ -186,6 +186,23 @@ Regeln für Komponenten, Block-Markup, Daten, CSS, Hell/Dunkel und KI-Kennzeichn
 
 **Redaktion:** Im Handbuch des Projekts erklären, wann welche Stufe gilt, und darauf hinweisen, dass Fotos echter Personen nicht ohne deren Einwilligung in KI-Dienste hochgeladen oder per KI verändert werden.
 
+## Fokuspunkt für Bilder
+
+Wird ein Bild beschnitten (`object-fit: cover`, z. B. Kopfbild, Karte, Slider), bestimmt der Fokuspunkt, welcher Teil sichtbar bleibt. Dafür das Plugin **Media Bridge for Etch** (ab 2.10) nutzen, kein weiteres Plugin. Nur einschalten, wenn die Website es braucht: Einstellungen von Media Bridge › „Image focal points“ (Option `uplink_mbe_settings`, Schlüssel `image_focal_point`, Standard aus).
+
+- **Fokuspunkt am Bild setzen**, nicht an der Seite: im Medien-Manager von Media Bridge („Focal point“, gespeichert am Anhang als `bg_pos_desktop`, z. B. `25% 75%`). Für Beitragsbilder lässt sich je Beitrag ein eigener Wert setzen (Seitenleiste im Block-Editor, „Featured image focal point“). So gilt er überall, wo das Bild erscheint, und übersteht jeden Sync.
+- **Bilder immer mit Medien-ID einbinden** (Etch Dynamic Image mit `mediaId`, für Beitragsbilder z. B. `{this.image.id}`). Bilder als feste URL bekommen keinen Fokuspunkt.
+- **Ausgabe:** Media Bridge setzt am `<img>` `style="--uplink-focal-position: <x> <y>;"` und lädt ein kleines Stylesheet, das daraus `object-position` macht – in einer eigenen CSS-Ebene (`@layer`). Ohne Fokuspunkt bleibt das Bild unverändert.
+- **Pflicht-Ergänzung im Stylesheet des Projekts**, sobald der Schalter an ist: Regeln ohne Ebene gewinnen gegen die Ebene von Media Bridge, darunter ACSS bei Hintergrundbildern (`.is-bg`, `object-position: var(--bg-object-position, center)`). Ohne diese Zeile wirkt der Fokuspunkt dort nicht (geprüft mit ACSS 4.0.4 und Media Bridge 2.11.1):
+
+  ```css
+  img[style*="--uplink-focal-position:"] { --bg-object-position: var(--uplink-focal-position); }
+  ```
+
+  Eigenes CSS setzt `object-position` nicht fest, sondern über eine Variable mit Rückfallwert, oder lässt es weg.
+- **Knopf „Focal Point“ im Etch-Editor** (ab 2.11, schreibt `object-position` in eine CSS-Klasse der Seite): nur auf Seiten, die im Editor gepflegt werden. Bei Seiten aus dem Repo überschreibt der nächste Sync die Klasse.
+- Im Handbuch des Projekts erklären, wo der Fokuspunkt gesetzt wird; Media Bridge in der Technik-Doku mit dem Schalter nennen.
+
 ## Formulare
 
 **Standard für jede Website:** Formulare werden mit **WS Form** gebaut (Plugin `ws-form`), vorerst in der freien Version. Kein zweites Formular-Plugin und keine eigenen Formulare mit eigenem PHP für den Versand.
