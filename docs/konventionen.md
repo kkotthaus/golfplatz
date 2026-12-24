@@ -11,11 +11,12 @@ Regeln für Komponenten, Block-Markup, Daten, CSS, Hell/Dunkel und KI-Kennzeichn
   - PHP-Hooks ohne Markup im Inhalt (Skripte im Footer, Manifest, Head-Skripte) sind erlaubt.
   - Wo doch ein Shortcode nötig ist (z. B. ein Formular im Etch-Editor), steht er in einem eigenen Block (Text, Raw HTML oder Shortcode-Block). Ab Etch 1.9.2 führt eine Komponente Shortcodes nicht mehr über ihre ganze Ausgabe aus, sondern nur noch in diesen Blöcken. Dynamische Daten, die Besucher füllen (URL-Parameter, Profilfelder), verlieren dabei ihre eckigen Klammern. Ein Shortcode lässt sich also nicht über solche Daten zusammensetzen.
 - **PHP rechnet, Etch gestaltet.** Werte kommen fertig formatiert aus PHP („40 €“, „auf Anfrage“), damit die Komponente keine Logik braucht.
-- **Das Repository ist die Quelle.** Seiten, Templates, Komponenten, Loops und das globale Stylesheet entstehen per Generator im Repo, werden gebaut (`dist/`) und per Sync nach WordPress übertragen. Der Sync überschreibt Änderungen aus dem Etch-Editor. Für dieselbe Seite **entweder** im Repo **oder** im Editor arbeiten, nie beides. Wurde doch im Editor geändert: zuerst ins Repo übernehmen, dann syncen.
+- **WordPress ist die Quelle** für Seiten, Templates, Komponenten, Loops, Stylesheet und Aussehen; im Repo liegt nur eine Sicherung (siehe [pflege.md](pflege.md)).
+- **Nicht umgestellte Websites: Das Repository ist die Quelle.** Seiten, Templates, Komponenten, Loops und das globale Stylesheet entstehen per Generator im Repo, werden gebaut (`dist/`) und per Sync nach WordPress übertragen. Der Sync überschreibt Änderungen aus dem Etch-Editor. Für dieselbe Seite **entweder** im Repo **oder** im Editor arbeiten, nie beides. Wurde doch im Editor geändert: zuerst ins Repo übernehmen, dann syncen.
 
 ## Komponenten
 
-- Jede eigene Komponente hat einen festen **Key** in PascalCase (z. B. `Card`, `SiteHeader`: Großbuchstabe am Anfang, nur Buchstaben und Ziffern), der auf der Website nur einmal vorkommt. Über ihn findet der Sync die Komponente in WordPress wieder. Den Key nie ändern. Ab Etch 1.9.0 lehnen die REST- und Public-APIs von Etch (Editor, Connector) das Speichern einer Komponente mit ungültigem oder doppeltem Key ab.
+- Jede eigene Komponente hat einen festen **Key** in PascalCase (z. B. `Card`, `SiteHeader`: Großbuchstabe am Anfang, nur Buchstaben und Ziffern), der auf der Website nur einmal vorkommt. Über ihn finden Werkzeuge und Sync die Komponente in WordPress wieder. Den Key nie ändern. Ab Etch 1.9.0 lehnen die REST- und Public-APIs von Etch (Editor, Connector) das Speichern einer Komponente mit ungültigem oder doppeltem Key ab.
 - Jede Komponente hat eine aussagekräftige `description`: Zweck und „Daten: …“ (woher die Daten kommen). Sie erscheint im Etch-Editor und eignet sich als Quelle für ein generiertes Komponenten-Handbuch.
 - Eigenschaften (`properties`) immer mit sinnvollem Standardwert.
 - **Einbinden eigener Komponenten:** Die WordPress-ID ist beim Bauen unbekannt. Das Markup enthält den Platzhalter `"__REF_<Key>__"`, den der Sync durch die echte ID ersetzt. Das funktioniert auch in Komponenten; die Ersetzung läuft der Reihe nach, deshalb stehen eingebundene Komponenten in der Liste **vor** den Komponenten, die sie nutzen.
@@ -37,9 +38,9 @@ Regeln für Komponenten, Block-Markup, Daten, CSS, Hell/Dunkel und KI-Kennzeichn
 
 - Format wie der Etch-Editor selbst speichert: `etch/element`, `etch/text`, `etch/raw-html`, `etch/condition`, `etch/loop`, `etch/component`, `etch/slot-content`.
 - **Attribute wie `serialize_block_attributes()` serialisieren:** JSON mit `"` für `\"`, `--` für `--`, `<`, `>`, `&`. Die Template-Route von Etch speichert ohne `wp_slash()`; der Sync muss Inhalte deshalb vorab maskieren.
-- **Inhalte nie direkt als Parameter eines MCP-Aufrufs übergeben** – dabei gehen die Backslashes aus `"` verloren. Immer Generator → Datei → Sync.
+- **Inhalte nie direkt als Parameter eines MCP-Aufrufs übergeben** – dabei gehen die Backslashes aus `"` verloren. Immer über eine Datei übertragen (nicht umgestellt: Generator → Datei → Sync).
 - Etch filtert **SVG aus Raw-HTML**. Icons als Etch-Elemente (`svg`/`path` als `etch/element`) oder per CSS-Maske.
-- Dateinamen im Build: `template-<slug>.html`, `page-<slug>.html`, `component-<Key>.html`. Das Präfix `template-` verhindert, dass ein Template wie `page-<x>` mit der Seiten-Datei `page-<x>.html` kollidiert.
+- Dateinamen im Build (nicht umgestellt): `template-<slug>.html`, `page-<slug>.html`, `component-<Key>.html`. Das Präfix `template-` verhindert, dass ein Template wie `page-<x>` mit der Seiten-Datei `page-<x>.html` kollidiert.
 - Seiten und Templates per Slug bzw. Pfad aktualisieren, nicht doppelt anlegen.
 
 ## Dynamische Daten, Loops, Bedingungen
@@ -116,7 +117,7 @@ Regeln für Komponenten, Block-Markup, Daten, CSS, Hell/Dunkel und KI-Kennzeichn
 - **Einbinden nur über den Font Manager**: Google Fonts über dessen Google-Fonts-Suche installieren (die Dateien werden heruntergeladen und selbst gehostet), eigene Schriften als WOFF2 hochladen. Kein eigenes `@font-face` im Projekt-CSS, keine Schriftdateien im Projekt-Medienordner, keine externen Schriftdienste (Google Fonts, Adobe Fonts, Bunny Fonts) – Besucher laden nichts von fremden Servern (Datenschutz).
 - Möglichst **variable** Schriften und nur die nötigen **Subsets** (für Deutsch reicht `latin`: Umlaute und ß sind enthalten); so bleibt es meist bei einer Datei je Familie.
 - **Preload** für die Schrift des größten sichtbaren Elements beim ersten Anzeigen (meist der Hero-Titel); `font-display: swap`; **Fallback** auf Systemschriften (z. B. `ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif`).
-- **Zuordnung (Text, Überschriften) nur in den ACSS-Einstellungen** (`text-font-family`, `heading-font-family`, dazu Stärke und Laufweite), per Datei im Repo und MCP-Funktion übertragen. Im Font Manager **keine Rolle** (Heading/Body) setzen – sonst setzen Font Manager und ACSS dieselben Variablen und überschreiben sich je nach Ladereihenfolge.
+- **Zuordnung (Text, Überschriften) nur in den ACSS-Einstellungen** (`text-font-family`, `heading-font-family`, dazu Stärke und Laufweite) (nicht umgestellt: per Datei im Repo und MCP-Funktion übertragen). Im Font Manager **keine Rolle** (Heading/Body) setzen – sonst setzen Font Manager und ACSS dieselben Variablen und überschreiben sich je nach Ladereihenfolge.
 - **Lizenz** jeder Schrift als Datei im Repo ablegen (z. B. `lizenzen/<schrift>-OFL.txt`); nur Schriften mit freier Lizenz für gewerbliche Nutzung (z. B. SIL Open Font License) oder gekaufte Lizenzen.
 - **Einrichtung je Umgebung** (lokal, Staging, live) gleich: Familie installieren, Preload und Fallback setzen – in der Oberfläche oder per WP-CLI über die REST-Routen des Font Managers (`/etch-font-manager/v1/google/install`, `/etch-font-manager/v1/families`). Die Schritte stehen in der Projekt-Doku. Danach ACSS-Einstellungen übertragen und den Seitencache leeren.
 - Schriftwechsel im Frontend prüfen: Stärken und Laufweiten der großen Titel an die neue Schrift anpassen, Kontraste unverändert.
@@ -204,7 +205,7 @@ Wird ein Bild beschnitten (`object-fit: cover`, z. B. Kopfbild, Karte, Slider), 
   ```
 
   Eigenes CSS setzt `object-position` nicht fest, sondern über eine Variable mit Rückfallwert, oder lässt es weg.
-- **Knopf „Focal Point“ im Etch-Editor** (ab 2.11, schreibt `object-position` in eine CSS-Klasse der Seite): nur auf Seiten, die im Editor gepflegt werden. Bei Seiten aus dem Repo überschreibt der nächste Sync die Klasse.
+- **Knopf „Focal Point“ im Etch-Editor** (ab 2.11, schreibt `object-position` in eine CSS-Klasse der Seite): nur auf Seiten, die im Editor gepflegt werden. Bei Seiten aus dem Repo (nicht umgestellt) überschreibt der nächste Sync die Klasse.
 - Im Handbuch des Projekts erklären, wo der Fokuspunkt gesetzt wird; Media Bridge in der Technik-Doku mit dem Schalter nennen.
 
 ## Formulare
@@ -214,7 +215,7 @@ Wird ein Bild beschnitten (`object-fit: cover`, z. B. Kopfbild, Karte, Slider), 
 - Auskommen mit dem, was die freie Version kann. Braucht ein Projekt mehr (z. B. Datei-Upload, mehrstufige Formulare, bedingte Logik, Anbindung an fremde Dienste), vor dem Bauen klären, ob dafür die Pro-Version gekauft wird – nicht mit einem anderen Plugin oder eigenem Code umgehen.
 - Jedes Formular speichert die Anfragen (Aktion „Save to Submissions“) **und** verschickt eine E-Mail (Aktion „Send Email“). Geht eine E-Mail verloren, bleibt die Anfrage im Backend.
 - E-Mail-Versand über das eigene Plugin KBS Mail (SMTP oder Microsoft 365, siehe [Betrieb](betrieb.md#mailversand-smtp)); Absender ist eine Adresse der eigenen Domain, die Adresse des Besuchers steht im Antwort-Feld (Reply-To). Außerhalb von live werden E-Mails abgefangen – dort über die gespeicherten Anfragen prüfen.
-- Empfänger, Betreff und Texte legt das Projekt fest; Empfänger-Adressen kommen aus den Stammdaten bzw. den Einstellungen des Formulars, nicht aus dem Code.
+- Empfänger, Betreff und Texte legt das Projekt fest; beides steht in der Mail-Aktion des Formulars, nicht im Code (siehe [pflege.md](pflege.md#formulare)).
 - Gestaltung über die ACSS-Variablen und das Stylesheet des Projekts, in beiden Farbschemata geprüft (siehe [Hell/Dunkel](#helldunkel)).
 - Barrierefreiheit: jedes Feld mit sichtbarer Beschriftung (kein Platzhalter als Ersatz), Pflichtfelder gekennzeichnet, Fehlermeldungen als Text am Feld, Bedienung per Tastatur, Meldung nach dem Absenden für Screenreader hörbar.
 - Datenschutz: nur Felder abfragen, die gebraucht werden; Hinweis auf die Datenschutzerklärung am Formular; gespeicherte Anfragen nach der Frist des Projekts löschen. Kein Dienst, der Daten der Besucher an Dritte überträgt (kein reCAPTCHA, Turnstile o. Ä.), ohne dass es das Projekt entschieden hat.
@@ -224,7 +225,7 @@ Wird ein Bild beschnitten (`object-fit: cover`, z. B. Kopfbild, Karte, Slider), 
   - **Name aus Zufallsbuchstaben** (z. B. „dHeVUXhroMNsrRAVEEF“): ein Wort ab 8 Buchstaben mit mindestens 3 Großbuchstaben mitten im Wort, nicht alles groß. Nur auf Namensfelder anwenden, nicht auf Firmennamen.
   - Spam über den Filter `wsf_submit_spam_check` mit Stufe 100 melden: WS Form speichert die Anfrage mit Status „Spam“ und führt keine weitere Aktion aus (keine Mail). Der Grund geht ins Fehlerprotokoll.
   - **Notbremse:** höchstens `<PREFIX>_…_MAILS_JE_STUNDE` (20) Mails je Stunde (Transient, Filter `wsf_action_post_do` für die Aktion `email`); darüber bleibt die Anfrage nur unter „Übermittlungen“.
-- Formulare leben in der Datenbank, nicht im Repo. Ein Formular nach Änderungen veröffentlichen, als JSON exportieren und im Projekt ablegen; IDs der eingebundenen Formulare im Projekt dokumentieren.
+- Formulare leben in der Datenbank, nicht im Repo. Ein Formular nach Änderungen veröffentlichen und sichern (`pflege.mjs sichern`, nicht umgestellt: JSON-Export im Projekt ablegen); IDs der eingebundenen Formulare im Projekt dokumentieren.
 - Nach einem Update von WS Form und nach jedem Umzug: Formular absenden – Pflichtfelder, Fehlermeldungen, Eingang unter „Übermittlungen“, E-Mail.
 
 ## Meta Box
@@ -233,7 +234,8 @@ Wird ein Bild beschnitten (`object-fit: cover`, z. B. Kopfbild, Karte, Slider), 
 - **Felder über Meta Box lesen:** Felder, die mit Meta Box registriert sind, mit `rwmb_meta()` lesen (eine kleine Hilfsfunktion des Projekts darf es kapseln und für nicht registrierte Felder auf `get_post_meta()` zurückfallen). So liefert Meta Box Mehrfachfelder als Liste, Gruppen als Array und Bilder als Bilddaten. `get_post_meta()` nur für interne Daten ohne Meta-Box-Feld. In Etch die Felder über `{this.metabox.<feld>}` bzw. `{item.metabox.<feld>}` ausgeben, nur Berechnetes über die eigenen dynamischen Daten. Schreiben mit `update_post_meta()` im gespeicherten Format: `rwmb_set_meta()` erwartet bei Datumsfeldern das Anzeigeformat.
 - **Datumsfelder in Gruppen** speichert Meta Box im Anzeigeformat (z. B. `25.09.2026`), auch wenn als Speicherformat `Y-m-d` eingestellt ist. Beim Lesen beide Formate (und Zeitstempel) akzeptieren.
 - **Einstellungsseiten** so anlegen, wie es der Meta-Box-Builder tut, damit sie im Builder bearbeitbar bleiben.
-- Ein Teil des Datenmodells steht nur in der Datenbank (Builder). Beitragstypen, Taxonomien, Feldgruppen und Einstellungsseiten deshalb per Export-Skript (WP-CLI `wp eval-file`, nur lesend, im Backend-Kontext) als JSON ins Repo holen und nach jeder Änderung neu exportieren.
+- **Felder stehen im Builder und als JSON im Repo** („Local JSON“, siehe [pflege.md](pflege.md#felder-im-meta-box-builder)), nicht nur im Code registriert – sonst sind sie unter Meta Box nicht zu sehen.
+- Nicht umgestellt: Ein Teil des Datenmodells steht nur in der Datenbank (Builder). Beitragstypen, Taxonomien, Feldgruppen und Einstellungsseiten deshalb per Export-Skript (WP-CLI `wp eval-file`, nur lesend, im Backend-Kontext) als JSON ins Repo holen und nach jeder Änderung neu exportieren.
 - Import-Dateien beim Import nur gezielt übernehmen (Feldliste), sonst überschreibt ein Import, was im Backend gepflegt wurde.
 
 ## Backend
@@ -275,7 +277,7 @@ Die Texte im Dialog (`aria-label`, `title`) haben eine deutsche Vorgabe; ein Pro
 
 **Text im Editor bearbeiten: Etch Text Editor** (Plugin `etch-text-editor`). Im Etch-Editor einen Textblock auswählen und „Edit“ klicken; ein Popup bearbeitet den Text samt Formatierung. Es arbeitet auch mit Gutenberg-Textblöcken, die Etch sonst nur durchreicht – sie bleiben Gutenberg-Blöcke.
 
-- **Nur für Seiten, die im Editor gepflegt werden.** Texte auf Seiten, Templates und Komponenten aus dem Repo überschreibt der nächste Sync (siehe [Architektur](#architektur)); dort den Text im Repo ändern.
+- **Nur für Seiten, die im Editor gepflegt werden.** Auf nicht umgestellten Websites überschreibt Texte auf Seiten, Templates und Komponenten aus dem Repo der nächste Sync (siehe [Architektur](#architektur)); dort den Text im Repo ändern.
 - **Speichern speichert die ganze Seite** („Close“, Klick neben das Popup oder Strg/Cmd+Enter): nicht nur den Text, sondern alles, was im Editor gerade offen ist. Vorher andere Änderungen fertig machen oder verwerfen. Das X, „Discard“ und Esc verwerfen den Text; bei ungespeicherten Änderungen fragt das Popup vorher nach (auf Englisch).
 - **Farbe nur über „var“** (Farbvariablen von ACSS), nie über den freien Farbwähler – der schreibt einen festen Farbwert in den Text und bricht das dunkle Schema (siehe [Hell/Dunkel](#helldunkel)). Welche Farben im Text erlaubt sind, legt das Design des Projekts fest.
 - Formatierung im Text sparsam: Farbe und Schriftstärke landen als `<span style="…">` im Inhalt. Was für alle Stellen gleich gelten soll, gehört als Klasse ins Stylesheet, nicht in jeden Text einzeln.
@@ -286,11 +288,11 @@ Die Texte im Dialog (`aria-label`, `title`) haben eine deutsche Vorgabe; ein Pro
 
 **Strukturansicht nachladen: „Lazy Structure Tree“** (ab Etch 1.8.2, Etch › Einstellungen › Experimental, Option `etch_settings` › `lazy_structure_tree`). Die Strukturansicht lädt verschachtelte Zeilen erst, wenn ihre Elternzeile zum ersten Mal aufgeklappt wird; das verkürzt den Start des Editors auf großen Seiten.
 
-- **Standard ist aus.** Experimentell, nur je Projekt einschalten, wenn es große Seiten gibt, die im Editor gepflegt werden (und der Editor dort spürbar langsam startet). Für Seiten aus dem Repo bringt er nichts.
+- **Standard ist aus.** Experimentell, nur je Projekt einschalten, wenn es große Seiten gibt, die im Editor gepflegt werden (und der Editor dort spürbar langsam startet). Für Seiten aus dem Repo (nicht umgestellt) bringt er nichts.
 - Auf der Testseite geprüft (Etch 1.8.2): Aufklappen lädt Ebene für Ebene nach; ein im Canvas ausgewähltes Element klappt die Strukturansicht bis zu sich auf, Eigenschaften und HTML erscheinen wie gewohnt; keine Fehler in der Konsole. Ziehen in der Strukturansicht war nicht Teil der Prüfung – nach dem Einschalten in einem Projekt einmal prüfen.
 - Ist er an, nach jedem Etch-Update mitprüfen; macht er Probleme, wieder ausschalten (die Inhalte bleiben unverändert).
 
-Das globale Stylesheet des Projekts kommt per Sync in Etch und braucht keinen dieser Hooks. Pfade über `content_url()` bzw. die Projekt-Konstante, nie über `get_stylesheet_directory_uri()` oder `__DIR__` (siehe [Betrieb](betrieb.md#php-als-wpcodebox-snippets)).
+Das globale Stylesheet des Projekts liegt in Etch und braucht keinen dieser Hooks. Pfade über `content_url()` bzw. die Projekt-Konstante, nie über `get_stylesheet_directory_uri()` oder `__DIR__` (siehe [Betrieb](betrieb.md#php-als-wpcodebox-snippets)).
 
 ## Barrierefreiheit
 
