@@ -7,8 +7,10 @@ Gemeinsame Standards für WordPress-Projekte mit Etch, Automatic.css v4, Meta Bo
 | [CLAUDE.md](CLAUDE.md) | Einstieg für Claude Code, importiert die Doku |
 | [docs/development-environment.md](docs/development-environment.md) | Stack und Plugins |
 | [docs/konventionen.md](docs/konventionen.md) | Komponenten, Block-Markup, dynamische Daten, CSS, Meta Box |
+| [docs/pflege.md](docs/pflege.md) | Pflege in WordPress: was wo gepflegt wird, Umstellung vorhandener Websites |
 | [docs/betrieb.md](docs/betrieb.md) | WPCodeBox-Snippets, MCP-Funktionen, Etch AI Connector, Build/Sync, Duplicator, Caching |
 | [docs/quellen.md](docs/quellen.md) | Fremde Komponenten-Sammlungen: Bewertung, Übernahme, regelmäßige Prüfung |
+| [werkzeuge/pflege/](werkzeuge/pflege/README.md) | Werkzeuge dazu: Inhalte sichern, vergleichen, umstellen. Laufen direkt aus diesem Ordner |
 
 ## In ein Projekt einbinden (git subtree)
 
@@ -53,7 +55,7 @@ Dann in etch-nodes einen Pull Request von `<branch>` nach `main` stellen. Commit
 ## Regeln für dieses Repo
 
 - Die Standards hier sind **führend**. Neue allgemeine Regeln entstehen hier und werden per `subtree pull` in alle Projekte übernommen; Projekte, die einen Standard noch nicht erfüllen, werden angepasst.
-- Nur Standards, die für alle Etch-Projekte gelten.
+- Nur Standards und Werkzeuge, die für alle Etch-Projekte gelten.
 - Kein Design: keine Farben, Farbregeln, Schriften, Schatten, konkreten Abstands- oder Größenwerte, ACSS-Einstellungswerte, Logos oder Gestaltungsvorgaben. Hier stehen nur Technik und Arbeitsweise (wie man ACSS, Etch und Komponenten nutzt), nicht wie eine Website aussieht.
 - Generisch formulieren: keine Projektnamen, Domains, Prefixe, Pfade, IDs oder Versionsstände. Platzhalter `<prefix>` / `<PREFIX>` für das Projektkürzel.
 - Verweise immer relativ innerhalb von `etch-nodes/`.

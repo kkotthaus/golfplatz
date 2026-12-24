@@ -4,9 +4,9 @@
 
 Der Grundsatz: Ein fremder Besucher ohne Anmeldung erfährt nichts über Benutzer, Technik und Personen, was er nicht sehen soll – und es gibt keine Angriffsfläche, die sich mit wenig Aufwand finden lässt.
 
-## Snippet `<prefix>-schutz.php`
+## Was die Härtung umsetzt
 
-Ein Snippet je Website (WPCodeBox, gehört auf die Live-Seite). Es setzt um:
+Umgesetzt vom Plugin [Bausteine Schutz](#plugin-bausteine-schutz), Standard für neue und umgestellte Websites (siehe [pflege.md](pflege.md)). Nicht umgestellte Websites haben dafür das Snippet `<prefix>-schutz.php` (WPCodeBox, gehört auf die Live-Seite); Konstanten und Marker in diesem Abschnitt meinen das Snippet, im Plugin sind es Einstellungen. Beide leisten dasselbe:
 
 **Benutzernamen nicht verraten**
 
@@ -50,9 +50,9 @@ Ein Snippet je Website (WPCodeBox, gehört auf die Live-Seite). Es setzt um:
 - **OpenLiteSpeed** liest Rewrite-Regeln aus der `.htaccess` (nach kurzer Zeit, ohne Neustart), übernimmt aber `Header` daraus nicht für Bilder und andere statische Dateien. Diese Kopfzeilen live in der Konfiguration des virtuellen Hosts setzen (root, macht der Nutzer). Auf nginx (lokal) gilt die `.htaccess` gar nicht – dort nur die PHP-Kopfzeilen prüfen.
 - **OpenLiteSpeed beachtet keine Zugriffsregeln** (`Require all denied`, `Deny from all`) in einer `.htaccess` – weder im Webroot noch in Unterordnern, wie sie Plugins anlegen (z. B. Duplicator). Sperren nur per `RewriteRule … - [F,L]` in der `.htaccess` des Webroots oder in der Konfiguration des virtuellen Hosts; hat der Unterordner eine eigene `.htaccess`, greift die Regel aus dem Webroot dort nicht zuverlässig – dann gehört die Datei gar nicht ins Webverzeichnis. Statische Dateien hält OpenLiteSpeed im Speicher: Nach dem Sperren ohne Parameter prüfen (`?x=` umgeht den Speicher und täuscht eine wirksame Sperre vor).
 
-## Plugin `bausteine-schutz` (in Erprobung)
+## Plugin Bausteine Schutz
 
-Eigenes Plugin aus dem Repo bausteine (`plugins/bausteine-schutz/`, Beschreibung in dessen README). Es soll das Snippet `<prefix>-schutz.php` **und** Security Ninja ablösen, ohne fremde Dienste und ohne die Schwächen von Security Ninja:
+Eigenes Plugin (`bausteine-schutz`, Beschreibung im Repo der eigenen Plugins). Es ersetzt das Snippet `<prefix>-schutz.php` und kann Security Ninja ablösen, ohne fremde Dienste und ohne die Schwächen von Security Ninja:
 
 - Das Snippet steckt vollständig darin. Projektspezifisches (offene REST-Namensräume, gesperrte Daten-Ordner, Namensräume mit `no-store`) steht in den Einstellungen (Einstellungen → Schutz) oder als Konstante in der `wp-config.php` (`BAUSTEINE_SCHUTZ_REST_OFFEN`, `BAUSTEINE_SCHUTZ_FREI`).
 - Nach Fehlversuchen wird nur die Anmeldung gesperrt, nie die Website; jeder Versuch zählt einmal.
@@ -61,11 +61,16 @@ Eigenes Plugin aus dem Repo bausteine (`plugins/bausteine-schutz/`, Beschreibung
 - Virenscanner: Läuft auf dem Server ClamAV (clamd), nutzt das Plugin ihn über dessen Socket mit – Uploads werden beim Hochladen geprüft und bei einem Fund abgewiesen, die tägliche Prüfung scannt neue und geänderte Dateien und meldet Funde als Lücke. Ohne ClamAV bleibt es aus; Hinweis nur live (beim Hoster nachfragen). Der Scanner ersetzt keine Updates und keine Prüfsummen, er findet nur bekannte Schadsoftware.
 - Prüfungen von innen (Dateien gegen die Prüfsummen von wordpress.org, Skripte in den Uploads, Konfiguration, Zugänge, Cron) ergänzen `tools/sicherheit-pruefen.mjs`, das weiter von außen prüft.
 
-**Stand:** bis zur Freigabe gilt der bisherige Standard (Snippet + Security Ninja auf live). Einführung: erst auf einer Live-Seite **neben** Security Ninja, nach einigen Wochen ohne Probleme Security Ninja entfernen und das Snippet abschalten (die Prüfung meldet ein noch laufendes Snippet). Gleichzeitig mit dem Snippet zählen Fehlversuche doppelt mit.
+**Einsatz:**
+
+- **Neue Websites** bekommen das Plugin von Anfang an, kein Snippet `<prefix>-schutz.php`.
+- **Vorhandene Websites** stellen mit `pflege.mjs schutz` um: Einstellungen übernehmen, `.htaccess`-Block des Plugins schreiben, erst dann das Snippet ausschalten und dessen Block entfernen. Snippet und Plugin nicht dauerhaft nebeneinander, Fehlversuche zählen sonst doppelt.
+- **Live kommt eine Version erst, wenn sie auf Staging lief.** Solange der Kanal für Live-Seiten keine Version enthält, als ZIP einspielen.
+- **Security Ninja** neben dem Plugin ist nicht mehr nötig. Ob und wann es auf einer Live-Seite entfernt wird, entscheidet der Nutzer je Website; bis dahin gelten die Einstellungen im nächsten Abschnitt.
 
 ## Security Ninja (nur live)
 
-Auf jeder Live-Seite läuft zusätzlich **Security Ninja Premium** (`security-ninja-premium`). Es ergänzt das Snippet `<prefix>-schutz.php` (Firewall, Sperrlisten, 404-Schutz), ersetzt es aber nicht: Die Sperre des Snippets greift zuerst und gilt auch dort, wo Security Ninja nicht läuft.
+Auf jeder Live-Seite, die noch mit dem Snippet gehärtet ist, läuft zusätzlich **Security Ninja Premium** (`security-ninja-premium`). Es ergänzt das Snippet `<prefix>-schutz.php` (Firewall, Sperrlisten, 404-Schutz), ersetzt es aber nicht: Die Sperre des Snippets greift zuerst und gilt auch dort, wo Security Ninja nicht läuft.
 
 - **Nur live** (`production` in der Plugin-Liste). Lokal und auf Staging aus: Die Firewall blockt Anfragen ohne Browser-Kennung, also auch den MCP-Zugang und Prüfungen mit `curl`. Kommt eine Live-Kopie per Duplicator auf lokal oder Staging, Security Ninja dort deaktivieren.
 - **Datenschutz**: „Cloud“ und „Global Ban Network“ aus. Sonst gehen die IP-Adressen der Besucher an den Dienst des Herstellers, und die Datenschutzerklärung braucht einen Hinweis.
@@ -74,6 +79,7 @@ Auf jeder Live-Seite läuft zusätzlich **Security Ninja Premium** (`security-ni
   - Sperrregel **10** Fehlversuche in 5 Minuten (= 5 echte), Sperre **30 Minuten**
   - „Wiederholte Anmeldeversuche blockieren“ aus
 - **Firewall** (Angriffsmuster, 404-Schutz, Anfragen ohne Browser-Kennung) mit den Grundwerten lassen. Besucher, Suchmaschinen und Apps mit Browser-Kennung sind nicht betroffen. Prüfwerkzeuge schicken eine Browser-Kennung mit.
+- **Nach eigenen Anmeldetests** (auch durch `tools/sicherheit-pruefen.mjs`) steht die eigene IP-Adresse auf der Sperrliste von Security Ninja (Option `wf_sn_banned_ips`), das Prüfwerkzeug hebt nur Sperren von Snippet und Bausteine Schutz auf. Den eigenen Eintrag wieder herausnehmen, sonst ist das Büro ausgesperrt.
 - **Zugänge nicht sperren**: Hat eine Live-Seite einen MCP-Zugang oder eigene Apps und Schnittstellen, nach dem Einrichten prüfen, dass Security Ninja sie durchlässt.
 - Die Einstellungen setzt der Nutzer im Backend; im Verlauf der Projekt-Doku festhalten. **Nach jedem Update von Security Ninja** die Sperre nach Fehlversuchen von einer fremden IP-Adresse erneut prüfen (nur die Anmeldung gesperrt, Website und Apps antworten).
 
