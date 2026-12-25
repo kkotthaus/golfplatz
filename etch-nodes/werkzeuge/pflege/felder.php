@@ -12,7 +12,8 @@ if ( ! class_exists( '\MBB\LocalJson' ) || ! \MBB\LocalJson::is_enabled() ) {
 	return;
 }
 \MBB\JsonService::clear_cache();
-foreach ( array( 'mb-settings-page', 'mb-post-type', 'mb-taxonomy', 'meta-box' ) as $pf_typ ) {
+// Beitragstypen und Taxonomien kann Meta Box nicht aus Dateien laden; sie abzufragen bricht ab, sobald dort einer angelegt ist.
+foreach ( array( 'mb-settings-page', 'meta-box' ) as $pf_typ ) {
 	$pf_neu = array();
 	foreach ( \MBB\JsonService::get_json( array( 'post_type' => $pf_typ ) ) as $pf_x ) {
 		if ( $pf_x['is_newer'] > 0 ) {
